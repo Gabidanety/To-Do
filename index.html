@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do — Minhas Tarefas</title>
+
+  <!-- Google Fonts: Geist, Outfit e Geist Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@500&family=Geist:wght@600;700&family=Outfit:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Font Awesome -->
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"
+    crossorigin="anonymous"
+    referrerpolicy="no-referrer"
+  />
+
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Cabeçalho -->
+  <header class="app-header">
+    <div class="container header-content">
+      <div class="header-title-group">
+        <div class="title-row">
+          <h1 class="app-title">Minhas Tarefas</h1>
+          <span id="task-counter" class="task-counter" aria-label="Quantidade de tarefas">3</span>
+        </div>
+        <p class="app-subtitle">Organize suas atividades de forma simples e direta.</p>
+      </div>
+
+      <div class="header-actions">
+        <button id="btn-new-task" class="btn btn-primary" type="button">
+          <i class="fa-solid fa-plus" aria-hidden="true"></i>
+          <span>Nova tarefa</span>
+        </button>
+
+        <div class="user-pill">
+          <div class="user-info">
+            <img
+              src="https://i.pravatar.cc/80?img=47"
+              alt="Foto de perfil de Marina Silva"
+              class="user-avatar"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+            />
+            <span class="user-avatar-fallback" aria-hidden="true">
+              <i class="fa-solid fa-user"></i>
+            </span>
+            <span class="user-name">Marina Silva</span>
+          </div>
+          <span class="user-divider" aria-hidden="true"></span>
+          <button class="btn-logout" type="button" aria-label="Sair">
+            <i class="fa-solid fa-arrow-right-from-bracket" aria-hidden="true"></i>
+            <span>Sair</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Área principal de tarefas -->
+  <main class="app-main">
+    <div class="container">
+      <section id="task-grid" class="task-grid" aria-label="Lista de tarefas">
+        <!-- Os cartões de tarefas serão renderizados dinamicamente pelo app.js -->
+      </section>
+
+      <div id="empty-state" class="empty-state" hidden>
+        <p>Nenhuma tarefa cadastrada ainda. Clique em "Nova tarefa" para começar.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal de Cadastro / Edição de Tarefa -->
+  <div id="task-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="task-modal-title" hidden>
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="task-modal-title" class="modal-title">Nova tarefa</h2>
+        <button id="btn-close-task-modal" class="btn-icon-close" type="button" aria-label="Fechar modal">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <form id="task-form" class="modal-form" novalidate>
+        <div class="form-group">
+          <label for="task-title-input" class="form-label">Título da tarefa</label>
+          <input
+            type="text"
+            id="task-title-input"
+            class="form-input"
+            placeholder="Ex.: Revisar pauta da reunião semanal"
+            required
+          />
+          <span id="title-error" class="form-error" role="alert" hidden>
+            Informe o título da tarefa para continuar.
+          </span>
+        </div>
+
+        <div class="form-group">
+          <label for="task-desc-input" class="form-label">Descrição da tarefa</label>
+          <textarea
+            id="task-desc-input"
+            class="form-input form-textarea"
+            rows="4"
+            placeholder="Descreva os detalhes da tarefa..."
+            required
+          ></textarea>
+          <span id="desc-error" class="form-error" role="alert" hidden>
+            Informe a descrição da tarefa para continuar.
+          </span>
+        </div>
+
+        <div class="modal-footer">
+          <button id="btn-cancel-task" class="btn btn-secondary" type="button">Cancelar</button>
+          <button id="btn-save-task" class="btn btn-primary" type="submit">Salvar tarefa</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal de Confirmação de Exclusão -->
+  <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" hidden>
+    <div class="modal-dialog modal-dialog-sm">
+      <div class="modal-header">
+        <h2 id="delete-modal-title" class="modal-title">Excluir tarefa</h2>
+        <button id="btn-close-delete-modal" class="btn-icon-close" type="button" aria-label="Fechar modal">
+          <i class="fa-solid fa-xmark" aria-hidden="true"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p class="delete-message">
+          Tem certeza que deseja excluir a tarefa <strong id="delete-task-name"></strong>? Esta ação não poderá ser desfeita.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button id="btn-cancel-delete" class="btn btn-secondary" type="button">Cancelar</button>
+        <button id="btn-confirm-delete" class="btn btn-danger" type="button">Excluir tarefa</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast de feedback -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden>
+    <i class="fa-solid fa-circle-check" aria-hidden="true"></i>
+    <span id="toast-message"></span>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
